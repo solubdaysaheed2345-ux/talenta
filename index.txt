@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talenta</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F8FC;--card:#fff;--ink:#14172B;--mut:#5B6078;--pri:#1B2A6B;--onpri:#fff;--acc:#F2B01E;--ok:#1F7A4D;--line:#DDE0EE;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F1220;--card:#181C32;--ink:#EEF0FA;--mut:#A3A9C6;--pri:#8FA2FF;--onpri:#0F1220;--ok:#4CC48A;--line:#2C3152}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1220;--card:#181C32;--ink:#EEF0FA;--mut:#A3A9C6;--pri:#8FA2FF;--onpri:#0F1220;--ok:#4CC48A;--line:#2C3152}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,.logo{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:800;color:var(--pri);letter-spacing:-.5px}
+.logo i{font-style:normal;color:var(--acc)}
+h1{font-size:clamp(26px,5.5vw,40px);line-height:1.1;font-weight:800;margin:24px 0 8px;max-width:16em}
+.sub{color:var(--mut);max-width:34em;margin:0 0 18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pri);color:var(--onpri);border:0;border-radius:10px;padding:9px 15px;font-weight:600}
+.btn.ok{background:var(--ok);color:#fff}
+.ghost{background:none!important;color:var(--mut)!important}
+:is(.btn,.tab,input,select,textarea,.like):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--acc)}
+.ctl{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.ctl .search{flex:1;min-width:160px;margin:0}.ctl select{width:auto;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--pri));border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h2{font-size:18px;line-height:1.25}
+.tag{font-size:13px;font-weight:600;color:var(--c,var(--pri))}
+.meta{color:var(--mut);font-size:14px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.price{font-weight:800;font-size:18px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.post b{color:var(--pri)}
+.like{background:none;border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:var(--ink)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 12px}
+.search{background:var(--card)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(440px,92vw);max-height:90vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+label{font-weight:600;font-size:14px}
+.sum{background:var(--bg);border-radius:8px;padding:10px;font-size:14px;margin:6px 0}
+.big{font:800 34px "Bricolage Grotesque",Figtree,sans-serif;color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;max-width:92vw;z-index:9}
+.foot{color:var(--mut);font-size:14px;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><div class="wrap">
+<header><div class="logo">Talenta<i>.</i></div><div id="hb"></div></header>
+<h1>Apprends, vends et reçois ton argent sur Mobile Money.</h1>
+<p class="sub">Des cours, des services et des documents numériques créés par des talents d’Afrique francophone.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+<p class="foot">Version de démonstration : les paiements sont simulés et tes données restent sur cet appareil. Talenta prélève 15 % de commission sur chaque vente.</p>
+</div>
+<dialog id="dlg"></dialog><div class="toast" id="toast" hidden></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function m(id,t,n,s,p,d,v,ls,r){return{id:id,t:t,n:n,s:s,p:p,d:d,v:v,ls:ls||[],r:r||[]}}
+var DEMO=[
+m("d1","cours","Maths Terminale : les dérivées en 5 leçons","Prof. Adjovi",3000,"Vidéos, exercices corrigés et quiz.",48,["Rappel sur les limites","Définition de la dérivée","Règles de calcul","Étude d’une fonction","Sujets type BAC"],[[5,"Très clair, merci !","Aïcha"],[4,"Bons exercices.","Marius"]]),
+m("d2","cours","Philosophie : réussir sa dissertation","Prof. Kossi",2500,"Méthode pas à pas avec exemples d’auteurs.",31,["Analyser le sujet","Construire la problématique","Plan dialectique","Introduction et conclusion"],[[5,"Ma note a monté de 4 points.","Fatou"]]),
+m("d3","cours","Anglais pour débutants","Mme Sènami",2000,"20 leçons audio pour parler dès la première semaine.",22,["Se présenter","Les nombres et l’heure","Au marché","Au téléphone"]),
+m("d4","service","Logo professionnel pour ton commerce","Studio Ifè",5000,"3 propositions, livraison en 48 h.",17,[],[[5,"Rapide et très propre.","Koffi"]]),
+m("d5","service","Affiche ou flyer pour ton événement","Designer Codjo",3000,"Format WhatsApp et impression.",26),
+m("d6","service","Gestion de ta page Facebook (1 mois)","Agence Ayaba",15000,"12 publications et réponses aux clients.",9),
+m("d7","produit","Pack annales BAC maths (PDF)","Éditions Savoir",1500,"10 sujets corrigés, séries C, D et A.",64,[],[[4,"Très utile pour réviser.","Yao"]]),
+m("d8","produit","Fiches de révision de philosophie (PDF)","Prof. Kossi",1000,"Les grands auteurs et leurs citations.",40),
+m("d9","produit","Modèles de CV et lettres de motivation","Studio Ifè",500,"5 modèles modifiables dans Word.",55)];
+var DP=[{a:"Adjovi",x:"Astuce du jour : pour une dérivée, commence par repérer la forme de la fonction.",l:12},{a:"Sènami",x:"Ma classe d’anglais du samedi est ouverte, il reste 5 places !",l:7}];
+function ld(k,d){try{var v=localStorage.getItem("tl_"+k);return v?JSON.parse(v):d}catch(e){return d}}
+var S={user:ld("user",null),buy:ld("buy",[]),mine:ld("mine",[]),bal:ld("bal",0),tx:ld("tx",[]),fav:ld("fav",[]),rev:ld("rev",{}),msg:ld("msg",[]),posts:ld("posts",DP)};
+function save(){for(var k in S){try{localStorage.setItem("tl_"+k,JSON.stringify(S[k]))}catch(e){}}}
+var COL={cours:"var(--pri)",service:"var(--ok)",produit:"#B7791F"},LAB={cours:"Cours",service:"Service",produit:"Document"};
+var tab="cours",sub="achats",q="",so="n",dlg=$("dlg"),after=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fcfa(n){return n.toLocaleString("fr-FR")+" FCFA"}
+function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;setTimeout(function(){e.hidden=true},2600)}
+function all(){return S.mine.concat(DEMO)}
+function find(id){return all().filter(function(x){return x.id===id})[0]}
+function revs(x){return x.r.concat(S.rev[x.id]||[])}
+function st(x){var a=revs(x);if(!a.length)return"Nouveau";return"★ "+(a.reduce(function(s,r){return s+r[0]},0)/a.length).toFixed(1)+" ("+a.length+")"}
+function btn(a,id,t,c){return'<button class="'+(c||"btn")+'" data-a="'+a+'" data-id="'+id+'">'+t+"</button>"}
+function hdr(){$("hb").innerHTML=btn("pub","","Publier une offre")+" "+(S.user?btn("out","","Déconnexion","btn ghost"):btn("login","","Se connecter","btn ghost"))}
+function tabs(){var T=[["cours","Cours"],["service","Services"],["produit","Boutique"],["com","Communauté"]];if(S.user)T.push(["me","Mon espace"]);$("tabs").innerHTML=T.map(function(x){return'<button class="tab" role="tab" aria-selected="'+(tab===x[0])+'" data-a="tab" data-id="'+x[0]+'">'+x[1]+"</button>"}).join("")}
+function render(){tabs();var v=$("view");if(tab==="com")com(v);else if(tab==="me")me(v);else shop(v)}
+function shop(v){v.innerHTML='<div class="ctl"><input class="search" id="q" placeholder="Rechercher…" aria-label="Rechercher" value="'+esc(q)+'"><select id="so" aria-label="Trier"><option value="n">Récents</option><option value="a">Prix croissant</option><option value="d">Prix décroissant</option><option value="f">Mes favoris</option></select></div><div id="g"></div>';$("so").value=so;$("q").oninput=function(){q=this.value;grid()};$("so").onchange=function(){so=this.value;grid()};grid()}
+function grid(){var l=all().filter(function(x){return x.t===tab&&x.n.toLowerCase().indexOf(q.toLowerCase())>-1&&(so!=="f"||S.fav.indexOf(x.id)>-1)});if(so==="a")l.sort(function(a,b){return a.p-b.p});if(so==="d")l.sort(function(a,b){return b.p-a.p});$("g").innerHTML=l.length?'<div class="grid">'+l.map(card).join("")+"</div>":"<p>Aucune offre ici. Change ta recherche ou publie la première offre.</p>"}
+function card(x){return'<div class="card" style="--c:'+COL[x.t]+'"><span class="tag">'+LAB[x.t]+(S.fav.indexOf(x.id)>-1?" ♥":"")+"</span><h2>"+esc(x.n)+'</h2><div class="meta">Par '+esc(x.s)+" · "+st(x)+'</div><div class="row"><span class="price">'+fcfa(x.p)+"</span>"+btn("open",x.id,"Détails")+"</div></div>"}
+function com(v){v.innerHTML='<textarea id="np" rows="2" placeholder="Partage une astuce ou une annonce…" aria-label="Nouveau message"></textarea><button class="btn" data-a="sp">Publier</button><div style="height:16px"></div>'+S.posts.map(function(p,i){return'<div class="post"><b>'+esc(p.a)+"</b><div>"+esc(p.x)+"</div>"+'<button class="like" style="margin-top:8px" data-a="like" data-id="'+i+'" aria-label="J’aime">♥ '+p.l+"</button></div>"}).join("")}
+function me(v){var S2=[["achats","Mes achats"],["offres","Mes offres"],["wallet","Portefeuille"],["msgs","Messages"]],h='<p><b>Bonjour '+esc(S.user.n)+'</b></p><div class="tabs">'+S2.map(function(x){return'<button class="tab" aria-selected="'+(sub===x[0])+'" data-a="sub" data-id="'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>";
+ if(sub==="achats"){var b=S.buy.map(find).filter(Boolean);h+=b.length?'<div class="grid">'+b.map(function(x){return'<div class="card" style="--c:'+COL[x.t]+'"><span class="tag">'+LAB[x.t]+"</span><h2>"+esc(x.n)+'</h2><div class="row">'+btn("openc",x.id,"Ouvrir")+btn("rate",x.id,"Donner un avis","like")+"</div></div>"}).join("")+"</div>":"<p>Tu n’as encore rien acheté. Explore les cours, les services et la boutique.</p>"}
+ if(sub==="offres"){h+=S.mine.length?'<div class="grid">'+S.mine.map(function(x){return'<div class="card" style="--c:'+COL[x.t]+'"><span class="tag">'+LAB[x.t]+"</span><h2>"+esc(x.n)+'</h2><div class="meta">'+x.v+" vente(s) · "+fcfa(x.p)+'</div><div class="row">'+btn("sim",x.id,"Simuler une vente")+btn("del",x.id,"Supprimer","like")+"</div></div>"}).join("")+"</div>":"<p>Tu n’as publié aucune offre. Utilise « Publier une offre » en haut de la page.</p>"}
+ if(sub==="wallet"){h+='<div class="sum">Solde disponible<div class="big">'+fcfa(S.bal)+"</div>"+btn("wd","","Retirer sur Mobile Money")+"</div>"+(S.tx.length?S.tx.map(function(t){return'<div class="sum">'+esc(t[0])+" <b>"+(t[1]>0?"+":"")+fcfa(t[1])+'</b> <span class="meta">'+esc(t[2])+"</span></div>"}).join(""):"<p>Aucune opération pour le moment.</p>")}
+ if(sub==="msgs"){h+=S.msg.length?S.msg.map(function(g){return'<div class="post"><b>À '+esc(g[0])+"</b> <span class='meta'>à propos de « "+esc(g[1])+" »</span><div>"+esc(g[2])+"</div></div>"}).join(""):"<p>Aucun message. Utilise « Contacter » sur une offre pour écrire à un vendeur.</p>"}
+ v.innerHTML=h}
+function open1(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function detail(id){var x=find(id),own=S.mine.indexOf(x)>-1,rs=revs(x),h='<h2 style="font-size:22px">'+esc(x.n)+'</h2><p class="meta">'+LAB[x.t]+" · par "+esc(x.s)+" · "+st(x)+"</p><p>"+esc(x.d)+"</p>";
+ if(x.ls.length)h+="<p><b>Au programme</b></p><ol>"+x.ls.map(function(l){return"<li>"+esc(l)+"</li>"}).join("")+"</ol>";
+ if(rs.length)h+="<p><b>Avis</b></p>"+rs.slice(-3).map(function(r){return'<div class="sum">'+"★".repeat(r[0])+" "+esc(r[1])+" <span class='meta'>— "+esc(r[2])+"</span></div>"}).join("");
+ h+='<div class="row"><span class="price">'+fcfa(x.p)+"</span>"+btn("fav",id,S.fav.indexOf(id)>-1?"♥ Favori":"♡ Favori","like")+'</div><div class="row">'+(own?'<span class="meta">C’est ton offre</span>':(S.buy.indexOf(id)>-1?btn("openc",id,"Ouvrir mon achat","btn ok"):btn("buy",id,"Acheter"))+btn("contact",id,"Contacter","like"))+btn("cl","","Fermer","btn ghost")+"</div>";open1(h)}
+function auth(cb){after=cb;open1('<h2 style="font-size:22px">Crée ton compte</h2><p class="meta">Compte de démonstration enregistré sur cet appareil.</p><label for="an">Ton nom</label><input id="an" maxlength="30" autocomplete="name"><label for="ap">Téléphone Mobile Money</label><input id="ap" inputmode="tel" autocomplete="tel"><div class="row"><button class="btn" data-a="authok">Continuer</button>'+btn("cl","","Annuler","btn ghost")+"</div>")}
+function need(f){if(S.user)f();else auth(f)}
+function pay(id){var x=find(id);open1('<h2 style="font-size:22px">'+esc(x.n)+'</h2><div class="sum">Prix : <b>'+fcfa(x.p)+"</b><br>Le vendeur reçoit "+fcfa(Math.round(x.p*.85))+' (85 %)</div><label for="op">Moyen de paiement</label><select id="op"><option>MTN MoMo</option><option>Moov Money</option><option>Celtiis Cash</option></select><label for="ph">Numéro de téléphone</label><input id="ph" inputmode="tel" value="'+esc(S.user.p)+'"><div class="row">'+btn("payok",id,"Payer "+fcfa(x.p),"btn ok")+btn("cl","","Annuler","btn ghost")+"</div>")}
+function cont(id){var x=find(id);open1('<h2 style="font-size:22px">Écrire à '+esc(x.s)+'</h2><p class="meta">À propos de « '+esc(x.n)+' »</p><label for="mt">Ton message</label><textarea id="mt" rows="3"></textarea><div class="row">'+btn("send",id,"Envoyer")+btn("cl","","Annuler","btn ghost")+"</div>")}
+function content(id){var x=find(id),h='<h2 style="font-size:22px">'+esc(x.n)+"</h2>";h+=x.t==="cours"?"<p><b>Tes leçons</b></p><ol>"+x.ls.map(function(l){return"<li>"+esc(l)+"</li>"}).join("")+"</ol>":x.t==="produit"?'<div class="sum">Ton fichier est prêt. Dans la vraie version, le téléchargement démarre ici.</div>':'<div class="sum">Contacte le vendeur pour lancer ta commande et suivre sa réalisation.</div>';open1(h+'<div class="row">'+btn("cl","","Fermer","btn ghost")+"</div>")}
+function pubd(){open1('<h2 style="font-size:22px">Publier une offre</h2><label for="pt">Type</label><select id="pt"><option value="cours">Cours</option><option value="service">Service</option><option value="produit">Document numérique</option></select><label for="pn">Titre</label><input id="pn" maxlength="80"><label for="pp">Prix (FCFA)</label><input id="pp" type="number" min="100" inputmode="numeric"><label for="pd">Description</label><textarea id="pd" rows="2"></textarea><div class="row"><button class="btn" data-a="pubok">Publier</button>'+btn("cl","","Annuler","btn ghost")+"</div>")}
+function wdd(){open1('<h2 style="font-size:22px">Retirer mon argent</h2><div class="sum">Solde : <b>'+fcfa(S.bal)+'</b> (minimum 1 000 FCFA)</div><label for="wa">Montant (FCFA)</label><input id="wa" type="number" inputmode="numeric"><label for="wo">Vers</label><select id="wo"><option>MTN MoMo</option><option>Moov Money</option><option>Celtiis Cash</option></select><div class="row"><button class="btn ok" data-a="wdok">Retirer</button>'+btn("cl","","Annuler","btn ghost")+"</div>")}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,id=t.dataset.id,x;
+ if(a==="tab"){tab=id;q="";so="n";render()}
+ else if(a==="sub"){sub=id;render()}
+ else if(a==="open")detail(id);
+ else if(a==="cl")dlg.close();
+ else if(a==="fav"){var i=S.fav.indexOf(id);i>-1?S.fav.splice(i,1):S.fav.push(id);save();detail(id);render()}
+ else if(a==="buy")need(function(){pay(id)});
+ else if(a==="payok"){var p=$("ph");if(p.value.replace(/\D/g,"").length<8){toast("Entre un numéro valide.");return}if(S.buy.indexOf(id)<0)S.buy.push(id);find(id).v++;save();dlg.close();toast("Paiement confirmé. Retrouve ton achat dans Mon espace.");render()}
+ else if(a==="contact")need(function(){cont(id)});
+ else if(a==="send"){var mt=$("mt").value.trim();if(!mt){toast("Écris ton message.");return}x=find(id);S.msg.unshift([x.s,x.n,mt]);save();dlg.close();toast("Message envoyé à "+x.s)}
+ else if(a==="openc")content(id);
+ else if(a==="rate"){open1('<h2 style="font-size:22px">Ton avis</h2><label for="rs">Note</label><select id="rs"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Bien</option><option value="3">★★★ Moyen</option><option value="2">★★ Décevant</option><option value="1">★ Mauvais</option></select><label for="rc">Commentaire</label><textarea id="rc" rows="2"></textarea><div class="row">'+btn("rateok",id,"Envoyer mon avis")+btn("cl","","Annuler","btn ghost")+"</div>")}
+ else if(a==="rateok"){(S.rev[id]=S.rev[id]||[]).push([+$("rs").value,$("rc").value.trim()||"Sans commentaire",S.user.n]);save();dlg.close();toast("Merci pour ton avis !");render()}
+ else if(a==="login")auth(function(){render()});
+ else if(a==="out"){S.user=null;save();tab="cours";hdr();render();toast("Déconnecté")}
+ else if(a==="authok"){var n=$("an").value.trim(),ph=$("ap").value.replace(/\D/g,"");if(!n||ph.length<8){toast("Entre ton nom et un numéro valide.");return}S.user={n:n,p:ph};save();dlg.close();hdr();render();if(after){var f=after;after=null;f()}}
+ else if(a==="pub")need(pubd);
+ else if(a==="pubok"){var n2=$("pn").value.trim(),pr=+$("pp").value;if(!n2||!(pr>=100)){toast("Ajoute un titre et un prix d’au moins 100 FCFA.");return}var ty=$("pt").value;S.mine.unshift(m("u"+Date.now(),ty,n2,S.user.n,pr,$("pd").value.trim()||"Nouvelle offre.",0));save();tab="me";sub="offres";dlg.close();render();toast("Offre publiée")}
+ else if(a==="sim"){x=find(id);var g=Math.round(x.p*.85);x.v++;S.bal+=g;S.tx.unshift(["Vente : "+x.n,g,new Date().toLocaleDateString("fr-FR")]);save();render();toast("Vente simulée : +"+fcfa(g))}
+ else if(a==="del"){S.mine=S.mine.filter(function(o){return o.id!==id});save();render()}
+ else if(a==="wd")wdd();
+ else if(a==="wdok"){var am=+$("wa").value;if(!(am>=1000)||am>S.bal){toast("Montant invalide : minimum 1 000 FCFA et au plus ton solde.");return}S.bal-=am;S.tx.unshift(["Retrait "+$("wo").value,-am,new Date().toLocaleDateString("fr-FR")]);save();dlg.close();render();toast("Retrait envoyé (simulation)")}
+ else if(a==="like"){S.posts[+id].l++;save();render()}
+ else if(a==="sp"){var v=$("np").value.trim();if(v){need(function(){S.posts.unshift({a:S.user.n,x:v,l:0});save();render()})}}
+});
+hdr();render();
+</script></body></html>
